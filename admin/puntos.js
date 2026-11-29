@@ -309,6 +309,7 @@ if (panelHost && tabs && !$('points-panel')) {
       <button type="button" id="host-close-detail" class="secondary">Cerrar</button></div>
       <div class="host-actions">
         ${!c.access_approved && c.has_code ? '<button type="button" id="host-approve">✅ Aprobar registro</button>' : ''}
+        <button type="button" id="host-edit-customer-name" class="secondary">✏️ Editar nombre</button>
         <button type="button" id="host-reset-code" class="secondary">🔑 Cambiar código</button>
         <button type="button" id="host-adjust-points">+ / − Puntos</button>
         <button type="button" id="host-manual-open" class="secondary">🧾 Registrar compra manual</button>
@@ -535,6 +536,28 @@ if (panelHost && tabs && !$('points-panel')) {
     };
 
     $('host-close-detail').onclick=()=>{clearTemporaryCode();selectedId=null;historyPage=1;renderDetail();};
+    $('host-edit-customer-name').onclick=async()=>{
+      const entered=prompt('Corregir nombre y apellido del cliente:',c.name);
+      if(entered===null)return;
+      const newName=entered.trim();
+      if(newName.length<2||newName.length>100||/[\\u0000-\\u001f\\u007f]/.test(newName)){
+        message('El nombre debe tener entre 2 y 100 caracteres, sin saltos de línea.');
+        return;
+      }
+      if(newName===c.name)return;
+      if(!confirm('¿Cambiar el nombre de '+c.name+' por '+newName+'? Los puntos, teléfono y compras no se modifican.'))return;
+      const button=$('host-edit-customer-name');
+      button.disabled=true;
+      try{
+        const result=await call('host_rewards_admin_rename_customer',{p_customer_id:c.id,p_name:newName});
+        if(!result?.updated)throw Error('No se confirmó el cambio de nombre.');
+        await reload();
+        message('Nombre del cliente actualizado correctamente. Sus puntos y compras no cambiaron.');
+      }catch(err){
+        message('No se pudo editar el nombre: '+err.message);
+        button.disabled=false;
+      }
+    };
     if ($('host-approve')) $('host-approve').onclick=async()=>{
       if(!confirm('Antes de aprobar, verificá por WhatsApp que el número realmente pertenece a '+c.name+'. ¿Confirmás?'))return;
       try {await call('host_rewards_admin_approve',{p_customer_id:c.id});await reload();message('Cuenta aprobada.');}
