@@ -134,6 +134,7 @@ if (panelHost && tabs && !$('points-panel')) {
     #host-page-info{font-size:13px}
     .host-client-list-heading{margin:20px 0 8px}
     #host-customer-detail .host-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+     #host-customer-detail .host-danger-action{border:1px solid #ab3535;background:#401819;color:#ffb8b8}
     #host-customer-detail .host-history{display:flex;gap:12px;justify-content:space-between;
       padding:10px 0;border-bottom:1px solid #555}
     #host-admin-feedback{color:#d99800;min-height:18px}
@@ -310,6 +311,7 @@ if (panelHost && tabs && !$('points-panel')) {
       <div class="host-actions">
         ${!c.access_approved && c.has_code ? '<button type="button" id="host-approve">✅ Aprobar registro</button>' : ''}
         <button type="button" id="host-edit-customer-name" class="secondary">✏️ Editar nombre</button>
+        <button type="button" id="host-delete-customer" class="secondary host-danger-action">🗑️ Eliminar cliente</button>
         <button type="button" id="host-reset-code" class="secondary">🔑 Cambiar código</button>
         <button type="button" id="host-adjust-points">+ / − Puntos</button>
         <button type="button" id="host-manual-open" class="secondary">🧾 Registrar compra manual</button>
@@ -540,7 +542,7 @@ if (panelHost && tabs && !$('points-panel')) {
       const entered=prompt('Corregir nombre y apellido del cliente:',c.name);
       if(entered===null)return;
       const newName=entered.trim();
-      if(newName.length<2||newName.length>100||/[\\u0000-\\u001f\\u007f]/.test(newName)){
+      if(newName.length<2||newName.length>100||newName.includes('\n')||newName.includes('\r')){
         message('El nombre debe tener entre 2 y 100 caracteres, sin saltos de línea.');
         return;
       }
@@ -557,6 +559,24 @@ if (panelHost && tabs && !$('points-panel')) {
         message('No se pudo editar el nombre: '+err.message);
         button.disabled=false;
       }
+    };
+    $('host-delete-customer').onclick=async()=>{
+      const verify=prompt('⚠️ ELIMINACIÓN DEFINITIVA de '+c.name+'.\n\nSe borrarán la cuenta, sus puntos y movimientos asociados. No se pueden recuperar. Los pedidos originales se conservan.\n\nEscribí ELIMINAR para continuar:');
+      if(verify===null)return;
+      if(verify.trim()!=='ELIMINAR'){message('Eliminación cancelada: tenés que escribir ELIMINAR.');return;}
+      if(!confirm('Última confirmación: ¿eliminar DEFINITIVAMENTE a '+c.name+'? Se perderán sus puntos e historial de puntos.'))return;
+      const button=$('host-delete-customer');
+      button.disabled=true;
+      try{
+        const result=await call('host_rewards_admin_delete_customer',{p_customer_id:c.id});
+        if(!result?.deleted)throw Error('No se confirmó la eliminación.');
+        selectedId=null;
+        historyPage=1;
+        manualPurchases=[];
+        page=1;
+        await reload();
+        message('Cliente eliminado. Los pedidos originales permanecen registrados.');
+      }catch(err){message('No se pudo eliminar: '+err.message);button.disabled=false;}
     };
     if ($('host-approve')) $('host-approve').onclick=async()=>{
       if(!confirm('Antes de aprobar, verificá por WhatsApp que el número realmente pertenece a '+c.name+'. ¿Confirmás?'))return;
