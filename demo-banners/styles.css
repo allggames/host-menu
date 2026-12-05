@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800;900&display=swap');
+[hidden]{display:none!important}
 :root{--red:#ed171f;--yellow:#ffc329;--bg:#0b0908;--line:#42302b;--muted:#c3b6ab;color-scheme:dark}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{background:radial-gradient(ellipse at 20% 10%,#27120b 0%,#0b0908 50%);color:#fff;margin:0;font-family:'Barlow',system-ui,Arial,sans-serif}a{color:inherit}button,input{font:inherit}button{cursor:pointer}a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
 .demo-ribbon{text-align:center;padding:9px 12px;background:var(--yellow);color:#17110b;font-size:11px;font-weight:900;letter-spacing:.10em}
