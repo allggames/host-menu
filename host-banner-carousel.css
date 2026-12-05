@@ -1,0 +1,90 @@
+/* HOST / carrusel del banner principal. No modifica el carrito ni las categorías. */
+.host-banner-carousel {
+  position:relative;
+  margin:0 0 28px;
+  border-radius:22px;
+  overflow:hidden;
+  background:#230d07;
+  border:1px solid #4a1a14;
+  box-shadow:0 0 0 1px #000,0 18px 50px rgba(237,23,31,.18);
+}
+.host-banner-viewport {overflow:hidden; touch-action:pan-y; outline-offset:-3px;}
+.host-banner-track {display:flex;transition:transform .55s cubic-bezier(.22,.70,.22,1);will-change:transform;}
+.host-banner-carousel .host-hero.host-banner-slide {
+  flex:0 0 100%; width:100%; min-width:100%; min-height:330px;
+  margin:0; border:0; border-radius:0;box-shadow:none;
+  position:relative; overflow:hidden;
+  background-color:#230d07;
+  background-image:none;
+}
+.host-banner-slide .host-banner-image {
+  display:block; position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center;z-index:0;
+}
+.host-banner-slide .host-banner-shade {
+  pointer-events:none;position:absolute;inset:0;z-index:1;
+  background:linear-gradient(90deg,rgba(0,0,0,.94),rgba(0,0,0,.77) 46%,rgba(0,0,0,.17));
+}
+.host-banner-slide .hero-content,.host-banner-slide .hero-sticker {z-index:2;}
+.host-banner-slide .hero-content {padding-bottom:67px;}
+.host-banner-slide.host-banner-variant-1 {background-color:#270b0b;}
+.host-banner-slide.host-banner-variant-2 {background-color:#2b1a08;}
+.host-banner-slide.host-banner-variant-1 .host-banner-shade {
+  background:linear-gradient(95deg,rgba(34,3,3,.98),rgba(76,6,3,.80) 53%,rgba(0,0,0,.38));
+}
+.host-banner-slide.host-banner-variant-2 .host-banner-shade {
+  background:linear-gradient(95deg,rgba(22,8,2,.98),rgba(62,28,2,.79) 53%,rgba(0,0,0,.30));
+}
+.host-banner-slide .hero-sticker {font-weight:900;max-width:190px;text-align:center;}
+.host-banner-carousel .host-banner-controls {
+  position:absolute;bottom:13px;left:50%;transform:translateX(-50%);
+  display:flex;justify-content:center;align-items:center;gap:8px;z-index:5;
+  background:rgba(0,0,0,.60);padding:8px 11px;border-radius:24px;
+}
+.host-banner-controls button {
+  width:9px;height:9px;padding:0;border:0;border-radius:50%;
+  background:#a38b7e;box-shadow:none;transition:background .2s,width .2s;
+  min-width:0;min-height:0;flex:none;
+}
+.host-banner-controls button[aria-current="true"]{
+  background:#ffc329;width:28px;border-radius:8px;
+}
+.host-banner-carousel .host-banner-arrow {
+  z-index:5;position:absolute;top:50%;transform:translateY(-50%);
+  display:grid;place-items:center;width:39px;height:39px;min-width:0;
+  padding:0 0 4px;border-radius:50%;border:1px solid #a97956;
+  color:#ffc329;background:rgba(0,0,0,.72);box-shadow:none;
+  font-size:30px;line-height:1;
+}
+.host-banner-carousel .host-banner-arrow:hover{background:#491710;}
+.host-banner-carousel .host-banner-arrow-prev{left:9px;}
+.host-banner-carousel .host-banner-arrow-next{right:9px;}
+.host-banner-carousel .host-banner-pause{
+  position:absolute;bottom:12px;right:15px;z-index:5;
+  border:0;background:rgba(0,0,0,.57);color:#e6d8cb;
+  font-size:11px;padding:8px 10px;min-height:0;border-radius:8px;
+}
+.host-banner-carousel :is(button,a):focus-visible{
+  outline:2px solid #ffc329;outline-offset:2px;
+}
+.host-banner-carousel [hidden]{display:none!important;}
+@media(max-width:760px){
+ .host-banner-carousel{border-radius:15px;margin-bottom:24px;}
+ .host-banner-carousel .host-hero.host-banner-slide{min-height:300px;}
+ .host-banner-slide .hero-content{padding:29px 32px 68px 24px;max-width:100%;}
+ .host-banner-slide .host-banner-image{object-position:65% 50%;}
+ .host-banner-carousel .host-banner-arrow{width:32px;height:32px;font-size:24px;}
+ .host-banner-carousel .host-banner-arrow-prev{left:4px;}
+ .host-banner-carousel .host-banner-arrow-next{right:4px;}
+ .host-banner-slide .hero-sticker{right:8px;bottom:8px;font-size:12px;max-width:112px;padding:7px 9px;}
+ .host-banner-carousel .host-banner-controls{bottom:9px;left:38%;padding:6px 9px;}
+ .host-banner-carousel .host-banner-pause{right:7px;bottom:7px;font-size:10px;}
+ .host-banner-slide .hero-content h1{font-size:clamp(34px,8.3vw,52px);text-wrap:balance;}
+ .host-banner-slide .hero-content p{font-size:12px;letter-spacing:.07em;max-width:260px;}
+ .host-banner-slide .hero-kicker{font-size:10px;}
+ .host-banner-slide .hero-button{padding:11px 16px;font-size:12px;}
+}
+@media(prefers-reduced-motion:reduce){
+ .host-banner-carousel .host-banner-track{transition:none;}
+ .host-banner-carousel .host-banner-controls button{transition:none;}
+}
