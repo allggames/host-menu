@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>HOST | Demo administrador de banners</title>
+<link rel="stylesheet" href="./styles.css">
+<script src="./app.js?v=demo-1" defer></script>
+</head>
+<body data-page="admin">
+<div class="demo-ribbon">ADMINISTRADOR DEMO — NINGÚN CAMBIO AFECTA A LOS CLIENTES</div>
+<header class="site-header">
+ <a href="../" aria-label="HOST: ir al menú real"><img src="../assets/logo-host.png" alt="HOST"></a>
+ <nav><a href="./index.html" class="outline-link">Ver carrusel de prueba</a></nav>
+</header>
+<main class="content">
+ <div class="intro admin-intro"><div><span class="eyebrow">PANEL DE PRUEBA</span><h1>Banners promocionales</h1><p>Agregá promociones, imágenes y botones. Ordená las tarjetas y activá u ocultá banners sin afectar el sitio real.</p></div><button type="button" id="new-banner" class="solid-link">+ Agregar banner</button></div>
+ <div class="demo-warning"><strong>Modo demo:</strong> no se conecta a Supabase. Guardamos los cambios únicamente en el almacenamiento de este navegador. Si abrís la vista de prueba en el mismo navegador vas a ver tus banners. No aparecen en el menú público.</div>
+ <div class="admin-layout">
+  <section class="admin-panel">
+   <div class="section-top"><h2>Mis banners <span id="count-banners"></span></h2><button type="button" id="reset-banners" class="secondary-link">Restablecer ejemplo</button></div>
+   <p class="muted">Usá las flechas para ordenar. Los banners ocultos se conservan, pero no aparecen en el carrusel de prueba.</p>
+   <div id="banner-admin-list" class="banner-admin-list"></div>
+  </section>
+  <section class="admin-panel editor-panel">
+   <h2 id="editor-title">Agregar banner</h2>
+   <form id="banner-form">
+    <input type="hidden" name="id">
+    <div class="field"><label for="field-kicker">Etiqueta superior</label><input id="field-kicker" name="kicker" maxlength="60" placeholder="Ej.: PROMOS HOST"></div>
+    <div class="field"><label for="field-title">Título principal</label><input id="field-title" name="title" maxlength="62" required placeholder="Ej.: DESCUENTOS"></div>
+    <div class="field"><label for="field-accent">Texto destacado (amarillo)</label><input id="field-accent" name="accent" maxlength="62" required placeholder="Ej.: TODOS LOS DÍAS"></div>
+    <div class="field"><label for="field-subtitle">Descripción breve</label><input id="field-subtitle" name="subtitle" maxlength="115" placeholder="Ej.: Descubrí las promociones de hoy"></div>
+    <div class="field"><label for="field-sticker">Sticker (opcional)</label><input id="field-sticker" name="sticker" maxlength="42" placeholder="Ej.: ¡SOLO POR HOY!"></div>
+    <div class="field"><label for="field-button">Texto del botón</label><input id="field-button" name="button" maxlength="38" placeholder="Ej.: VER OFERTAS"></div>
+    <div class="field"><label for="field-href">Enlace del botón</label><input id="field-href" name="href" maxlength="350" placeholder="#demo-menu o https://..."><small>Para la demo podés usar #demo-menu. Después podrá llevar a una sección específica.</small></div>
+    <div class="field"><label for="field-image">Imagen de fondo (enlace)</label><input id="field-image" name="image" maxlength="1600" placeholder="../assets/banner-host.jpg o https://..."></div>
+    <div class="field"><label for="field-upload">O subir una imagen</label><input id="field-upload" name="upload" type="file" accept="image/jpeg,image/png,image/webp"><small>Se reduce de tamaño para guardarla en la demo de este navegador. No se envía a ningún servidor.</small></div>
+    <div id="editor-image-preview" class="image-preview" aria-label="Vista previa de la imagen"></div>
+    <label class="toggle"><input name="enabled" type="checkbox" checked> Banner visible en la demo</label>
+    <div class="button-pair"><button class="solid-link" id="save-banner" type="submit">Guardar banner</button><button id="cancel-banner" class="secondary-link" type="button">Limpiar</button></div>
+    <p class="status" id="editor-status" role="status" aria-live="polite"></p>
+   </form>
+  </section>
+ </div>
+ <div class="preview-actions bottom-actions"><a class="solid-link" href="./index.html">Ver resultado en el carrusel</a><a class="outline-link" href="../admin/">Volver al administrador real</a></div>
+</main>
+<footer>HOST POSADAS · Vista de prueba sin cambios en el menú público</footer>
+</body>
+</html>
