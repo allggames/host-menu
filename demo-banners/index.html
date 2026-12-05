@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>HOST | Demo de banners deslizables</title>
+<link rel="stylesheet" href="./styles.css">
+<script src="./app.js?v=demo-1" defer></script>
+</head>
+<body data-page="preview">
+<div class="demo-ribbon">VISTA DE PRUEBA — NO ES EL MENÚ PÚBLICO</div>
+<header class="site-header">
+ <a href="../" aria-label="HOST: ir al menú real"><img src="../assets/logo-host.png" alt="HOST"></a>
+ <nav><a href="./admin.html" class="outline-link">Administrar banners de prueba</a></nav>
+</header>
+<main class="content">
+ <div class="intro">
+  <div><span class="eyebrow">DEMO EXCLUSIVA</span><h1>Así se verá el carrusel en HOST</h1><p>Deslizá con el dedo, usá las flechas o los puntos. Los banners avanzan solos cada 5 segundos.</p></div>
+ </div>
+ <section class="carousel-wrap" aria-label="Banners promocionales de prueba" aria-roledescription="carrusel">
+  <div id="carousel-window" class="carousel-window" tabindex="0" aria-label="Carrusel de banners">
+   <div id="carousel-track" class="carousel-track"></div>
+  </div>
+  <button type="button" id="banner-prev" class="carousel-arrow prev" aria-label="Banner anterior">‹</button>
+  <button type="button" id="banner-next" class="carousel-arrow next" aria-label="Banner siguiente">›</button>
+  <div id="banner-dots" class="carousel-dots" role="group" aria-label="Elegir banner"></div>
+  <button id="banner-pause" class="carousel-pause" type="button" aria-label="Pausar movimiento automático">Pausar rotación</button>
+ </section>
+ <section id="demo-menu" class="preview-note">
+  <span class="eyebrow">DEBAJO DEL BANNER</span>
+  <h2>Después sigue tu menú habitual</h2>
+  <p>En esta demo no se muestran los productos ni se reciben pedidos. Solo estamos probando el banner y las promociones. El menú real de HOST no se modifica.</p>
+  <div class="preview-actions"><a class="solid-link" href="./admin.html">Editar banners de la demo</a><a class="outline-link" href="../">Abrir menú real</a></div>
+ </section>
+</main>
+<footer>HOST POSADAS · Demostración independiente · Los cambios solo se guardan en este navegador</footer>
+</body>
+</html>
