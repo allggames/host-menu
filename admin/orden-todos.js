@@ -133,16 +133,16 @@ if (dashboard && tabs && !$('#orden-todos-panel')) {
           <small>${h(categories.get(p.category_id) || 'Sin categoría')} · ${money(p.price)}</small>
           <small>${p.available ? 'Disponible en el menú' : 'Producto no disponible'}${p.featured ? ' · ⭐ Destacado' : ''}</small>
           <small>${p.show_in_all === false
-            ? '🙈 Oculto únicamente de «Todos»'
+            ? 'Oculto únicamente de «Todos»'
             : p.featured
               ? '⭐ Destacado: ya se excluye de «Todos»'
-              : '👁️ Habilitado para aparecer en «Todos»'}</small>
+              : 'Habilitado para aparecer en «Todos»'}</small>
         </div>
         <div class="host-todos-actions">
           <button type="button" class="secondary host-todos-visibility-button"
             data-todos-visibility="${h(p.id)}"
             title="No cambia su categoría, disponibilidad ni lugar en el orden">
-            ${p.show_in_all === false ? '👁️ Mostrar en Todos' : '🙈 Ocultar de Todos'}
+            ${p.show_in_all === false ? 'Mostrar en Todos' : 'Ocultar de Todos'}
           </button>
           <button type="button" class="secondary" data-move="top" title="Enviar al inicio"
             ${index === 0 ? 'disabled' : ''}>Al inicio</button>
