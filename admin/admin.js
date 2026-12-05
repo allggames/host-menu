@@ -210,8 +210,8 @@ function renderCats() {
         <strong>${escapeHTML(c.name)}</strong>
         <small class="muted" style="display:block;margin-top:4px">
           ${c.visible === false
-            ? '🙈 Sección oculta · Productos conservados'
-            : '👁️ Visible en el menú'}
+            ? 'Sección oculta · Productos conservados'
+            : 'Visible en el menú'}
         </small>
       </div>
 
@@ -226,7 +226,7 @@ function renderCats() {
 
         <button class="secondary"
           data-cat-visibility="${c.id}">
-          ${c.visible === false ? '👁️ Mostrar sección' : '🙈 Ocultar sección'}
+          ${c.visible === false ? 'Mostrar sección' : 'Ocultar sección'}
         </button>
 
         <button class="secondary"
