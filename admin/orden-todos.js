@@ -32,9 +32,10 @@ if (dashboard && tabs && !$('#orden-todos-panel')) {
       o usá las flechas y «Al inicio» en el celular.
     </p>
     <p class="muted">
-      Este orden <strong>no modifica las categorías ni los destacados</strong>.
-      Los productos ocultos aparecen aquí para que puedas ubicarlos antes
-      de volver a activarlos.
+      El orden <strong>no modifica las categorías ni los destacados</strong>.
+      Con «Ocultar de Todos» podés retirar un producto de esa pestaña
+      sin quitarlo de su categoría ni borrar su posición.
+      Para volver a incluirlo, usá «Mostrar en Todos».
     </p>
     <div class="host-todos-toolbar">
       <label class="host-todos-search-label">
@@ -45,6 +46,7 @@ if (dashboard && tabs && !$('#orden-todos-panel')) {
       <button type="button" id="host-todos-save" disabled>Guardar orden</button>
     </div>
     <p id="host-todos-status" role="status" aria-live="polite"></p>
+    <p id="host-todos-visibility-summary" class="muted" aria-live="polite"></p>
     <div id="host-todos-list" class="host-todos-list"></div>
   `;
 
@@ -68,6 +70,15 @@ if (dashboard && tabs && !$('#orden-todos-panel')) {
       border:1px solid rgba(255,255,255,.2); border-radius:12px;
     }
     .host-todos-card.host-todos-hidden { opacity:.58; }
+    .host-todos-card.host-todos-hidden-all {
+      border:1px dashed rgba(255,195,41,.4);
+      background:rgba(255,195,41,.025);
+    }
+    .host-todos-visibility-button { white-space:nowrap; }
+    .host-todos-card.host-todos-hidden-all .host-todos-visibility-button {
+      border-color:#ffc329; color:#ffc329;
+    }
+    #host-todos-visibility-summary { margin:6px 0 14px; font-size:13px; }
     .host-todos-card.host-todos-target { outline:2px dashed #ffc329; }
     .host-todos-card.host-todos-dragging { opacity:.35; }
     .host-todos-card.host-todos-found { border-color:#ffc329; }
@@ -89,6 +100,7 @@ if (dashboard && tabs && !$('#orden-todos-panel')) {
   let changed = false;
   let loading = false;
   let draggingId = null;
+  let visibilitySaving = false;
 
   const list = $('#host-todos-list');
   const saveButton = $('#host-todos-save');
@@ -102,8 +114,13 @@ if (dashboard && tabs && !$('#orden-todos-panel')) {
   }
 
   function draw() {
+    const hiddenInAll = products.filter(p => p.show_in_all === false).length;
+    $('#host-todos-visibility-summary').textContent =
+      hiddenInAll + ' producto(s) ocultos manualmente de «Todos» · ' +
+      (products.length - hiddenInAll) + ' configurados para mostrarse allí. ' +
+      'Los destacados siguen apareciendo solamente arriba del menú.';
     list.innerHTML = products.map((p, index) => `
-      <article class="host-todos-card ${p.available ? '' : 'host-todos-hidden'}"
+      <article class="host-todos-card ${p.available ? '' : 'host-todos-hidden'} ${p.show_in_all === false ? 'host-todos-hidden-all' : ''}"
         data-order-id="${h(p.id)}">
         <span class="host-todos-handle" draggable="true"
           title="Arrastrar para reordenar" aria-label="Arrastrar ${h(p.name)}">☰</span>
@@ -114,9 +131,19 @@ if (dashboard && tabs && !$('#orden-todos-panel')) {
         <div class="host-todos-body">
           <strong>${h(p.name)}</strong>
           <small>${h(categories.get(p.category_id) || 'Sin categoría')} · ${money(p.price)}</small>
-          <small>${p.available ? 'Visible' : 'Oculto'}${p.featured ? ' · ⭐ Destacado' : ''}</small>
+          <small>${p.available ? 'Disponible en el menú' : 'Producto no disponible'}${p.featured ? ' · ⭐ Destacado' : ''}</small>
+          <small>${p.show_in_all === false
+            ? '🙈 Oculto únicamente de «Todos»'
+            : p.featured
+              ? '⭐ Destacado: ya se excluye de «Todos»'
+              : '👁️ Habilitado para aparecer en «Todos»'}</small>
         </div>
         <div class="host-todos-actions">
+          <button type="button" class="secondary host-todos-visibility-button"
+            data-todos-visibility="${h(p.id)}"
+            title="No cambia su categoría, disponibilidad ni lugar en el orden">
+            ${p.show_in_all === false ? '👁️ Mostrar en Todos' : '🙈 Ocultar de Todos'}
+          </button>
           <button type="button" class="secondary" data-move="top" title="Enviar al inicio"
             ${index === 0 ? 'disabled' : ''}>Al inicio</button>
           <button type="button" class="secondary" data-move="up" title="Subir"
@@ -163,6 +190,45 @@ if (dashboard && tabs && !$('#orden-todos-panel')) {
     const card = button.closest('[data-order-id]');
     if (!card) return;
     move(card.dataset.orderId, button.dataset.move);
+  });
+
+  // La visibilidad se guarda inmediatamente, sin modificar el orden aún sin guardar.
+  list.addEventListener('click', async event => {
+    const button = event.target.closest('button[data-todos-visibility]');
+    if (!button || loading || visibilitySaving) return;
+    const product = products.find(p => p.id === button.dataset.todosVisibility);
+    if (!product) return;
+
+    visibilitySaving = true;
+    button.disabled = true;
+    saveButton.disabled = true;
+    setStatus('Actualizando visibilidad en «Todos»...');
+    try {
+      await authorize();
+      const nextVisible = product.show_in_all === false;
+      const { data, error } = await db.from('products')
+        .update({ show_in_all: nextVisible })
+        .eq('id', product.id)
+        .select('id,show_in_all');
+      if (error) throw error;
+      if (!data || data.length !== 1) {
+        throw Error('No se pudo cambiar la visibilidad. Revisá tu sesión de administrador.');
+      }
+      product.show_in_all = data[0].show_in_all;
+      setStatus(nextVisible
+        ? '✅ Ahora podrá aparecer en «Todos» (si está disponible y no es destacado).'
+        : '✅ Oculto de «Todos». Sigue estando en su categoría.'
+      );
+      if (changed) {
+        setStatus(status.textContent + ' Recordá guardar el orden que modificaste.');
+      }
+    } catch (error) {
+      console.error('HOST visibilidad de Todos:', error);
+      setStatus('No se pudo cambiar la visibilidad: ' + error.message);
+    } finally {
+      visibilitySaving = false;
+      draw();
+    }
   });
 
   // Arrastrar y soltar en computadora.
@@ -244,7 +310,7 @@ if (dashboard && tabs && !$('#orden-todos-panel')) {
       await authorize();
       const [p, c] = await Promise.all([
         db.from('products')
-          .select('id,name,price,image_url,category_id,position,all_position,featured,available'),
+          .select('id,name,price,image_url,category_id,position,all_position,featured,available,show_in_all'),
         db.from('categories').select('id,name')
       ]);
       if (p.error) throw p.error;
@@ -256,7 +322,7 @@ if (dashboard && tabs && !$('#orden-todos-panel')) {
       );
       categories = new Map((c.data || []).map(x => [x.id, x.name]));
       changed = false;
-      setStatus(`${products.length} productos cargados. El primer visible será el primero de «Todos».`);
+      setStatus(`${products.length} productos cargados. Arrastrá para ordenar y usá los botones para ocultar o mostrar en «Todos».`);
       draw();
     } catch (error) {
       console.error('HOST orden Todos:', error);
