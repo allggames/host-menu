@@ -420,11 +420,11 @@ function render() {
   });
 
   // Orden exclusivo de «Todos» (se configura desde el administrador).
-  // En «Todos», mostrar solo productos que NO estén destacados.
-  // En cada categoría, mostrar todos sus productos, incluidos los destacados.
+  // En «Todos», excluir los destacados y los que el administrador ocultó de esta pestaña.
+  // En categorías y Destacados, la visibilidad de «Todos» no tiene efecto.
   const shownProducts = products.filter(p =>
     active === 'all'
-      ? p.featured !== true
+      ? p.featured !== true && p.show_in_all !== false
       : p.category_id === active
   );
 
